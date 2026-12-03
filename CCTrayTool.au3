@@ -1,7 +1,7 @@
 #Region ;**** Directives created by AutoIt3Wrapper_GUI ****
 #AutoIt3Wrapper_Icon=icons\TrayWhite.ico
-#AutoIt3Wrapper_Res_Fileversion=2026.0.0.115
-#AutoIt3Wrapper_Res_ProductVersion=2026.0.0.115
+#AutoIt3Wrapper_Res_Fileversion=2026.0.0.116
+#AutoIt3Wrapper_Res_ProductVersion=2026.0.0.116
 #AutoIt3Wrapper_Res_Fileversion_AutoIncrement=n
 #AutoIt3Wrapper_Res_Description=CCTrayTool - KeepAwake, AlwaysOnTop, CloseGuard and quick start tray tool
 #AutoIt3Wrapper_Res_ProductName=CCTrayTool
@@ -309,7 +309,7 @@ Global $bToolTimeChangePending = False
 
 ;KeepAwake
 Global $bKeepAwakeEnabledSetting = 1
-Global $bKeepAwakeSubmenuSetting = 0 ;1 = the section is shown as a submenu of the tray menu ([KeepAwake] AsSubmenu)
+Global $bKeepAwakeSubmenuSetting = 1 ;1 = the section is shown as a submenu of the tray menu ([KeepAwake] AsSubmenu, default 1)
 Global $iKeepAwakeStateSetting = 0
 Global $iKeepAwakeLastState = 0
 Global $bRestoreKeepAwakeStateSetting = 0
@@ -325,14 +325,14 @@ Global $iIconsSize = 16
 
 ;AlwaysOnTop
 Global $bAlwaysOnTopEnabledSetting = 1
-Global $bAlwaysOnTopSubmenuSetting = 0 ;1 = the section is shown as a submenu of the tray menu ([AlwaysOnTop] AsSubmenu)
+Global $bAlwaysOnTopSubmenuSetting = 1 ;1 = the section is shown as a submenu of the tray menu ([AlwaysOnTop] AsSubmenu, default 1)
 Global $bActivateAlwaysOnTopHotKey = 1
 Global $sAlwaysOnTopHotKey = "+!t"
 Global $bAlwaysOnTopShowToolTip = 1
 
 ;CloseGuard (see the CloseGuard section further down)
 Global $bCloseGuardEnabledSetting = 0 ;off after a new installation; the first switch-on shows a one-time notice
-Global $bCloseGuardSubmenuSetting = 0 ;1 = the section is shown as a submenu of the tray menu ([CloseGuard] AsSubmenu)
+Global $bCloseGuardSubmenuSetting = 1 ;1 = the section is shown as a submenu of the tray menu ([CloseGuard] AsSubmenu, default 1)
 Global Const $sCloseGuardHotkeyToggleDefault = "^!x"
 Global Const $sCloseGuardHotkeyAddRuleDefault = "^!+x"
 Global $sCloseGuardHotkeyToggle = $sCloseGuardHotkeyToggleDefault
@@ -832,13 +832,13 @@ Func CreateIni()
 	FileWrite($sIniFile, @CRLF)
 
 	IniWrite($sIniFile, "KeepAwake", "Enabled", "1")
-	IniWrite($sIniFile, "KeepAwake", "AsSubmenu", "0")
+	IniWrite($sIniFile, "KeepAwake", "AsSubmenu", "1") ;shown as a submenu by default
 	IniWrite($sIniFile, "KeepAwake", "KeepState", "1")
 	IniWrite($sIniFile, "KeepAwake", "State", "0")
 	FileWrite($sIniFile, @CRLF)
 
 	IniWrite($sIniFile, "AlwaysOnTop", "Enabled", "1")
-	IniWrite($sIniFile, "AlwaysOnTop", "AsSubmenu", "0")
+	IniWrite($sIniFile, "AlwaysOnTop", "AsSubmenu", "1") ;shown as a submenu by default
 	IniWrite($sIniFile, "AlwaysOnTop", "Active", "1")
 	IniWrite($sIniFile, "AlwaysOnTop", "HotKey", "+!t")
 	IniWrite($sIniFile, "AlwaysOnTop", "ShowToolTip", "1")
@@ -851,7 +851,7 @@ Func CreateIni()
 	FileWrite($sIniFile, @CRLF)
 
 	IniWrite($sIniFile, "CloseGuard", "Enabled", "0") ;off after a new installation
-	IniWrite($sIniFile, "CloseGuard", "AsSubmenu", "0")
+	IniWrite($sIniFile, "CloseGuard", "AsSubmenu", "1") ;shown as a submenu by default
 	IniWrite($sIniFile, "CloseGuard", "HotkeyToggle", $sCloseGuardHotkeyToggleDefault)
 	IniWrite($sIniFile, "CloseGuard", "HotkeyAddRule", $sCloseGuardHotkeyAddRuleDefault)
 	IniWrite($sIniFile, "CloseGuard", "ApplyOnStartup", "1")
@@ -1701,6 +1701,7 @@ EndFunc   ;==>_TraySetSettingsMenuIcon
 ; ====================================================================================================
 ; Sections of the tray menu as submenus ("<section> as submenu" in the Settings menu)
 ;   Section numbers: 0 = ToolTime, 1 = KeepAwake, 2 = AlwaysOnTop, 3 = CloseGuard.
+;   Defaults: KeepAwake, AlwaysOnTop and CloseGuard are shown as submenus, ToolTime is shown in full.
 ;   A section that is shown as a submenu has no grayed-out title line: the submenu carries the name of the section
 ;   and holds all of its entries (including its own submenu "Settings"). The functions are not affected, only the
 ;   menu gets shorter. Sections shown as submenus stand together without separators between them.
@@ -2744,8 +2745,8 @@ Func LoadSettings()
 	;KeepAwake
 	$bKeepAwakeEnabledSetting = Number(IniRead($sIniFile, "KeepAwake", "Enabled", 1))
 	If $bKeepAwakeEnabledSetting <> 0 And $bKeepAwakeEnabledSetting <> 1 Then $bKeepAwakeEnabledSetting = 1
-	$bKeepAwakeSubmenuSetting = Number(IniRead($sIniFile, "KeepAwake", "AsSubmenu", 0))
-	If $bKeepAwakeSubmenuSetting <> 0 And $bKeepAwakeSubmenuSetting <> 1 Then $bKeepAwakeSubmenuSetting = 0
+	$bKeepAwakeSubmenuSetting = Number(IniRead($sIniFile, "KeepAwake", "AsSubmenu", 1))
+	If $bKeepAwakeSubmenuSetting <> 0 And $bKeepAwakeSubmenuSetting <> 1 Then $bKeepAwakeSubmenuSetting = 1
 
 	$bRestoreKeepAwakeStateSetting = Number(IniRead($sIniFile, "KeepAwake", "KeepState", 1))
 	If $bRestoreKeepAwakeStateSetting <> 0 And $bRestoreKeepAwakeStateSetting <> 1 Then $bRestoreKeepAwakeStateSetting = 1
@@ -2793,8 +2794,8 @@ Func LoadSettings()
 	;AlwaysOnTop
 	$bAlwaysOnTopEnabledSetting = Number(IniRead($sIniFile, "AlwaysOnTop", "Enabled", 1))
 	If $bAlwaysOnTopEnabledSetting <> 0 And $bAlwaysOnTopEnabledSetting <> 1 Then $bAlwaysOnTopEnabledSetting = 1
-	$bAlwaysOnTopSubmenuSetting = Number(IniRead($sIniFile, "AlwaysOnTop", "AsSubmenu", 0))
-	If $bAlwaysOnTopSubmenuSetting <> 0 And $bAlwaysOnTopSubmenuSetting <> 1 Then $bAlwaysOnTopSubmenuSetting = 0
+	$bAlwaysOnTopSubmenuSetting = Number(IniRead($sIniFile, "AlwaysOnTop", "AsSubmenu", 1))
+	If $bAlwaysOnTopSubmenuSetting <> 0 And $bAlwaysOnTopSubmenuSetting <> 1 Then $bAlwaysOnTopSubmenuSetting = 1
 	$bActivateAlwaysOnTopHotKey = Number(IniRead($sIniFile, "AlwaysOnTop", "Active", 1))
 	If $bActivateAlwaysOnTopHotKey <> 0 And $bActivateAlwaysOnTopHotKey <> 1 Then $bActivateAlwaysOnTopHotKey = 1
 	$sAlwaysOnTopHotKey = StringStripWS(IniRead($sIniFile, "AlwaysOnTop", "HotKey", "+!t"), 8)
@@ -2805,8 +2806,8 @@ Func LoadSettings()
 	;CloseGuard
 	$bCloseGuardEnabledSetting = Number(IniRead($sIniFile, "CloseGuard", "Enabled", 0))
 	If $bCloseGuardEnabledSetting <> 0 And $bCloseGuardEnabledSetting <> 1 Then $bCloseGuardEnabledSetting = 0
-	$bCloseGuardSubmenuSetting = Number(IniRead($sIniFile, "CloseGuard", "AsSubmenu", 0))
-	If $bCloseGuardSubmenuSetting <> 0 And $bCloseGuardSubmenuSetting <> 1 Then $bCloseGuardSubmenuSetting = 0
+	$bCloseGuardSubmenuSetting = Number(IniRead($sIniFile, "CloseGuard", "AsSubmenu", 1))
+	If $bCloseGuardSubmenuSetting <> 0 And $bCloseGuardSubmenuSetting <> 1 Then $bCloseGuardSubmenuSetting = 1
 	$sCloseGuardHotkeyToggle = StringStripWS(IniRead($sIniFile, "CloseGuard", "HotkeyToggle", $sCloseGuardHotkeyToggleDefault), 8)
 	If StringLen($sCloseGuardHotkeyToggle) < 1 Or StringLen($sCloseGuardHotkeyToggle) > 9 Then $sCloseGuardHotkeyToggle = $sCloseGuardHotkeyToggleDefault
 	$sCloseGuardHotkeyAddRule = StringStripWS(IniRead($sIniFile, "CloseGuard", "HotkeyAddRule", $sCloseGuardHotkeyAddRuleDefault), 8)

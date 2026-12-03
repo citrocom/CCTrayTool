@@ -22,12 +22,12 @@ System requirement: A 64-bit version of Windows 10 or newer is required. The pro
 ## Download
 
 Compiled and code-signed versions are published on the [Releases](../../releases/latest) page of this
-repository. Download the ZIP file (for example `CCTrayTool_2026.0.0.115.zip`), unpack it into any folder and
+repository. Download the ZIP file (for example `CCTrayTool_2026.0.0.116.zip`), unpack it into any folder and
 start `CCTrayTool.exe` – there is nothing to install. The ZIP file contains the program, the user guide
 (`README.txt`), the license (`LICENSE`, `NOTICE`) and a note about the source code.
 
 The SHA256 checksum of the ZIP file is part of the release notes (GitHub also shows it next to the file). To
-check your download, compare it with the result of `Get-FileHash .\CCTrayTool_2026.0.0.115.zip` in PowerShell.
+check your download, compare it with the result of `Get-FileHash .\CCTrayTool_2026.0.0.116.zip` in PowerShell.
 
 CCTrayTool keeps its settings, the log file and the ToolTime folder in `%LocalAppData%\CCTrayTool`
 (see section 8 of the user guide). The program does not write anywhere else.
@@ -236,7 +236,7 @@ The "Settings" submenu also offers:
 - **Enable KeepAwake**: Turns the entire KeepAwake section (see Section 2) on or off. When turned off, its entries disappear from the tray menu and normal Windows power-saving behavior applies.
 - **Enable AlwaysOnTop**: Turns the entire AlwaysOnTop section (see Section 3) on or off. When turned off, its entries disappear from the tray menu and the keyboard shortcut is deactivated.
 - **Enable CloseGuard**: Turns the entire CloseGuard section (see Section 4) on or off. When turned off, its entries disappear from the tray menu, its keyboard shortcuts are deactivated and all locked windows get their close button back.
-- **\<Function\> as submenu**: Available for ToolTime, KeepAwake, AlwaysOnTop and CloseGuard, each directly below the entry that turns the function on or off. Shows the section in the tray menu as a submenu with the name of the function instead of a list of entries, which makes the menu shorter. The function keeps working unchanged. The tray menu closes when the setting is changed; simply open it again. The entry is grayed out while the function itself is turned off. In the settings file this is the entry "AsSubmenu" in the section of the function (`[ToolTime]`, `[KeepAwake]`, `[AlwaysOnTop]`, `[CloseGuard]`): 1 = submenu, 0 = normal (default).
+- **\<Function\> as submenu**: Available for ToolTime, KeepAwake, AlwaysOnTop and CloseGuard, each directly below the entry that turns the function on or off. Shows the section in the tray menu as a submenu with the name of the function instead of a list of entries, which makes the menu shorter. The function keeps working unchanged. The tray menu closes when the setting is changed; simply open it again. The entry is grayed out while the function itself is turned off. In the settings file this is the entry "AsSubmenu" in the section of the function (`[ToolTime]`, `[KeepAwake]`, `[AlwaysOnTop]`, `[CloseGuard]`): 1 = submenu (default for KeepAwake, AlwaysOnTop and CloseGuard), 0 = normal (default for ToolTime).
 - **Start Automatically**: CCTrayTool will start automatically at Windows logon in the future.
 - **Create Logfile**: Writes a detailed log of all actions to a log file. Helpful for troubleshooting, not required during normal operation. In the settings file this is the entry "`UseLog`" in the `[Main]` section: 1 = on; 0, an empty or missing entry, or any other value = off.
 - **View Logfile**: Opens the current log file in Notepad.

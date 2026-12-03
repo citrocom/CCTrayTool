@@ -585,7 +585,8 @@ The "Settings" submenu also offers:
       the function itself is turned off. In the settings file this
       is the entry "AsSubmenu" in the section of the function
       ([ToolTime], [KeepAwake], [AlwaysOnTop], [CloseGuard]):
-      1 = submenu, 0 = normal (default).
+      1 = submenu (default for KeepAwake, AlwaysOnTop and
+      CloseGuard), 0 = normal (default for ToolTime).
 
   - Start Automatically
       CCTrayTool will start automatically at Windows logon in the
@@ -1277,7 +1278,8 @@ Im Untermenü "Einstellungen" stehen zusätzlich zur Verfügung:
       ist, ist der Eintrag ausgegraut. In der Einstellungsdatei ist
       das der Eintrag "AsSubmenu" im Abschnitt der Funktion
       ([ToolTime], [KeepAwake], [AlwaysOnTop], [CloseGuard]):
-      1 = Untermenü, 0 = normal (Standard).
+      1 = Untermenü (Standard bei KeepAwake, AlwaysOnTop und
+      CloseGuard), 0 = normal (Standard bei ToolTime).
 
   - Automatisch starten
       CCTrayTool startet künftig automatisch bei der Windows-
@@ -1980,7 +1982,9 @@ Nel sottomenu "Impostazioni" sono inoltre disponibili:
       funzione stessa è disattivata, la voce è grigia. Nel file
       delle impostazioni è la voce "AsSubmenu" nella sezione della
       funzione ([ToolTime], [KeepAwake], [AlwaysOnTop],
-      [CloseGuard]): 1 = sottomenu, 0 = normale (predefinito).
+      [CloseGuard]): 1 = sottomenu (predefinito per KeepAwake,
+      AlwaysOnTop e CloseGuard), 0 = normale (predefinito per
+      ToolTime).
 
   - Avvio automatico
       CCTrayTool si avvierà automaticamente in futuro all'accesso a
@@ -2685,8 +2689,9 @@ En el submenú "Configuración" también están disponibles:
       la función esté desactivada, la entrada aparece en gris. En
       el archivo de configuración es la entrada "AsSubmenu" en la
       sección de la función ([ToolTime], [KeepAwake],
-      [AlwaysOnTop], [CloseGuard]): 1 = submenú, 0 = normal
-      (predeterminado).
+      [AlwaysOnTop], [CloseGuard]): 1 = submenú (predeterminado
+      para KeepAwake, AlwaysOnTop y CloseGuard), 0 = normal
+      (predeterminado para ToolTime).
 
   - Iniciar automáticamente
       CCTrayTool se iniciará automáticamente al iniciar sesión en
@@ -3402,8 +3407,9 @@ Le sous-menu "Paramètres" propose également :
       elle-même est désactivée, l'entrée est grisée. Dans le
       fichier de configuration, il s'agit de l'entrée "AsSubmenu"
       dans la section de la fonction ([ToolTime], [KeepAwake],
-      [AlwaysOnTop], [CloseGuard]) : 1 = sous-menu, 0 = normal (par
-      défaut).
+      [AlwaysOnTop], [CloseGuard]) : 1 = sous-menu (par défaut pour
+      KeepAwake, AlwaysOnTop et CloseGuard), 0 = normal (par défaut
+      pour ToolTime).
 
   - Démarrage automatique
       CCTrayTool démarrera désormais automatiquement à l'ouverture
@@ -4060,7 +4066,8 @@ W podmenu "Ustawienia" dostępne są dodatkowo:
       sama funkcja jest wyłączona, pozycja jest wyszarzona. W pliku
       ustawień jest to wpis "AsSubmenu" w sekcji danej funkcji
       ([ToolTime], [KeepAwake], [AlwaysOnTop], [CloseGuard]):
-      1 = podmenu, 0 = normalnie (domyślnie).
+      1 = podmenu (domyślnie dla KeepAwake, AlwaysOnTop i
+      CloseGuard), 0 = normalnie (domyślnie dla ToolTime).
 
   - Uruchamiaj automatycznie
       CCTrayTool będzie odtąd uruchamiał się automatycznie przy
@@ -4753,8 +4760,9 @@ A "Beállítások" almenüben ezenkívül elérhető:
       funkció ki van kapcsolva, a bejegyzés szürkén jelenik meg. A
       beállítási fájlban ez a funkció szakaszában ([ToolTime],
       [KeepAwake], [AlwaysOnTop], [CloseGuard]) található
-      "AsSubmenu" bejegyzés: 1 = almenü, 0 = normál
-      (alapértelmezett).
+      "AsSubmenu" bejegyzés: 1 = almenü (alapértelmezett a
+      KeepAwake, az AlwaysOnTop és a CloseGuard esetében),
+      0 = normál (alapértelmezett a ToolTime esetében).
 
   - Automatikus indítás
       A CCTrayTool ezentúl automatikusan elindul a Windows
@@ -5419,8 +5427,9 @@ CCTrayTool заново читает файл, сразу применяет в�
       закрывается; просто откройте его снова. Пока сама функция
       отключена, пункт неактивен (серый). В файле настроек это
       запись "AsSubmenu" в разделе функции ([ToolTime],
-      [KeepAwake], [AlwaysOnTop], [CloseGuard]): 1 = подменю,
-      0 = обычный вид (по умолчанию).
+      [KeepAwake], [AlwaysOnTop], [CloseGuard]): 1 = подменю (по
+      умолчанию для KeepAwake, AlwaysOnTop и CloseGuard),
+      0 = обычный вид (по умолчанию для ToolTime).
 
   - Запускать автоматически
       CCTrayTool будет теперь автоматически запускаться при входе
