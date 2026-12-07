@@ -1,7 +1,7 @@
 #Region ;**** Directives created by AutoIt3Wrapper_GUI ****
 #AutoIt3Wrapper_Icon=icons\TrayWhite.ico
-#AutoIt3Wrapper_Res_Fileversion=2026.0.0.116
-#AutoIt3Wrapper_Res_ProductVersion=2026.0.0.116
+#AutoIt3Wrapper_Res_Fileversion=2026.0.0.118
+#AutoIt3Wrapper_Res_ProductVersion=2026.0.0.118
 #AutoIt3Wrapper_Res_Fileversion_AutoIncrement=n
 #AutoIt3Wrapper_Res_Description=CCTrayTool - KeepAwake, AlwaysOnTop, CloseGuard and quick start tray tool
 #AutoIt3Wrapper_Res_ProductName=CCTrayTool
@@ -4438,7 +4438,9 @@ Func _CloseGuardClickPress()
 	$hCG_PressWnd = $aInfo[0]
 	$hCG_PressTimer = TimerInit()
 	$iCG_StatPresses += 1
-	If $aInfo[5] = 1 Then
+	If $aInfo[5] = 1 And $aInfo[2] = -1 Then
+		Logfile("CloseGuard: the X of a locked window was pressed (recognized by its position, the window did not answer the hit test within 100 ms, mouse " & $aInfo[3] & "," & $aInfo[4] & " in the area " & $aInfo[7] & "): " & _CloseGuardKey($aInfo[0]), 5)
+	ElseIf $aInfo[5] = 1 Then
 		Logfile("CloseGuard: the X of a locked window was pressed (recognized by its position, the window answers hit test " & $aInfo[2] & ", mouse " & $aInfo[3] & "," & $aInfo[4] & " in the area " & $aInfo[7] & "): " & _CloseGuardKey($aInfo[0]), 5)
 	Else
 		Logfile("CloseGuard: the X of a locked window was pressed: " & _CloseGuardKey($aInfo[0]) & " " & _CloseGuardGetClass($aInfo[0]), 5)
@@ -4519,8 +4521,8 @@ Func _CloseGuardHitUnderMouseRaw()
 	Local $iLParam = BitOR(BitAND($iX, 0xFFFF), BitShift(BitAND($iY, 0xFFFF), -16))
 	;SendMessageTimeout: a window that hangs must not block the script (SMTO_ABORTIFHUNG = 2, 100 ms)
 	Local $aHit = DllCall("user32.dll", "lresult", "SendMessageTimeoutW", "hwnd", $aRoot[0], "uint", $iCG_WM_NCHITTEST, "wparam", 0, "lparam", $iLParam, "uint", 2, "uint", 100, "dword_ptr*", 0)
-	If @error Or Not IsArray($aHit) Then Return $aOut
-	If $aHit[0] = 0 Then Return $aOut
+	If @error Or Not IsArray($aHit) Then Return _CloseGuardHitByPosition($aOut, $aRoot[0], $iX, $iY)
+	If $aHit[0] = 0 Then Return _CloseGuardHitByPosition($aOut, $aRoot[0], $iX, $iY) ;no answer within 100 ms (the window is busy)
 	Local $iReported = $aHit[7]
 	Local $iUsed = $iReported
 	;Windows with their own title bar answer "nowhere" (0), "client" (1) or "caption" (2) on their X: then the
@@ -4542,6 +4544,29 @@ Func _CloseGuardHitUnderMouseRaw()
 	$aOut[2] = $iReported
 	Return $aOut
 EndFunc   ;==>_CloseGuardHitUnderMouseRaw
+
+; The locked window under the mouse did not answer WM_NCHITTEST in time: its thread is busy, for example while it
+; is restored from the taskbar and redraws itself (seen with Outlook: a click on the X right after restoring the
+; window was lost). For a window whose X is recognized by its position anyway (Outlook, Word: the probe in
+; _CloseGuardNeedsGeometry() said "position fallback on" before), the position decides; for all other windows
+; it stays "not on the X". $aOut = the result of _CloseGuardHitUnderMouseRaw() so far; [2] = -1: no answer.
+Func _CloseGuardHitByPosition($aOut, $hWnd, $iX, $iY)
+	$aOut[6] = $hWnd
+	If $bCloseGuardClickGeometry <> 1 Then Return $aOut
+	Local $sKey = _CloseGuardKey($hWnd)
+	If Not $oCG_GeoNeed.Exists($sKey) Then Return $aOut ;never probed: the window has to answer at least once first
+	If $oCG_GeoNeed.Item($sKey) <> 1 Then Return $aOut
+	Local $aBtn = _CloseGuardCloseButtonRect($hWnd)
+	If Not IsArray($aBtn) Then Return $aOut
+	If $aBtn[14] <> 1 Then Return $aOut
+	If $iX < $aBtn[10] Or $iX >= $aBtn[12] Or $iY < $aBtn[11] Or $iY >= $aBtn[13] Then Return $aOut
+	$aOut[0] = $hWnd
+	$aOut[1] = $iCG_HTCLOSE
+	$aOut[2] = -1
+	$aOut[5] = 1
+	$aOut[7] = $aBtn[10] & "," & $aBtn[11] & " - " & $aBtn[12] & "," & $aBtn[13]
+	Return $aOut
+EndFunc   ;==>_CloseGuardHitByPosition
 
 ; Reads a percentage (0 - $iCloseGuardExtendMax) from the section [CloseGuard]. Missing or not a number: the default.
 Func _CloseGuardReadPercent($sKey, $iDefault)
@@ -4612,7 +4637,9 @@ Func _CloseGuardCloseButtonRect($hWnd)
 	;reacts from about its middle to the right and upwards). The INI keys say how much, in percent of the button size.
 	$aOut[10] = $aOut[0] - Int(($aOut[2] - $aOut[0]) * $iCloseGuardClickExtendLeft / 100)
 	$aOut[11] = $aOut[1]
-	$aOut[12] = $aOut[2]
+	;The right edge is taken in, too (+1): with a maximized window DWM ends the button at the last pixel column of the
+	;screen, and that column (the top right corner of the screen, where the mouse stops) must count as the X as well
+	$aOut[12] = $aOut[2] + 1
 	$aOut[13] = $aOut[3] + Int(($aOut[3] - $aOut[1]) * $iCloseGuardClickExtendDown / 100)
 	;[14] 1 = the window does not report its X with the hit test: the area above is used. 0 = it does (Edge, Chrome,
 	;Notepad ...): the hit test alone decides, the area would only cover other buttons below the X (the "Chat" button of Edge).
@@ -4826,7 +4853,12 @@ Func _CloseGuardClickDiagCovered($aInfo)
 			$iCG_DiagCount += 1
 			$sUnder = "none"
 			If $aInfo[6] <> 0 Then $sUnder = _CloseGuardKey($aInfo[6]) & " " & _CloseGuardGetClass($aInfo[6]) & " - " & WinGetTitle($aInfo[6])
-			Logfile("CloseGuard diag: the mouse is on the close button area of the locked window " & $sK & " " & _CloseGuardGetClass($hWnd) & ", but the window under the mouse is " & $sUnder & " (" & $iCG_DiagCount & "/" & $iCG_DiagMax & ")", 5)
+			If _CloseGuardKey($aInfo[6]) = $sK Then
+				;the locked window itself is under the mouse, but it did not answer the hit test in time
+				Logfile("CloseGuard diag: press on the close button area of the locked window " & $sK & " " & _CloseGuardGetClass($hWnd) & ", mouse " & $aInfo[3] & "," & $aInfo[4] & ", but the window did not answer the hit test within 100 ms (" & $iCG_DiagCount & "/" & $iCG_DiagMax & ")", 5)
+			Else
+				Logfile("CloseGuard diag: the mouse is on the close button area of the locked window " & $sK & " " & _CloseGuardGetClass($hWnd) & ", but the window under the mouse is " & $sUnder & " (" & $iCG_DiagCount & "/" & $iCG_DiagMax & ")", 5)
+			EndIf
 			ExitLoop
 		EndIf
 	Next
